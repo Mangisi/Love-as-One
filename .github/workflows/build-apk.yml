@@ -53,12 +53,31 @@ jobs:
           fi
 
       - name: Build Debug APK
+        shell: bash
         run: |
+          set -o pipefail
+          [ -f .env ] || cp .env.example .env
           which gradle
           gradle --version
-          gradle :app:assembleDebug --no-configuration-cache --stacktrace
+          gradle :app:assembleDebug \
+            --no-configuration-cache \
+            --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            --stacktrace \
+            --console=plain 2>&1 | tee gradle-build.log
           cp app/build/outputs/apk/debug/app-debug.apk 4ever-as-One.apk
           ls -lh 4ever-as-One.apk
+
+      - name: Show build failure log in summary
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "## Gradle Build Failure Log (last 120 lines)"
+            echo '```text'
+            tail -n 120 gradle-build.log || echo "gradle-build.log not found"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload shareable APK
         uses: actions/upload-artifact@v7
