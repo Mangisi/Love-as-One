@@ -1,0 +1,6 @@
+{
+  "name": "4ever as One",
+  "description": "Two hearts. Two phones. One connection. A real-time multiplayer couples connection game with private anti-cheat answer locking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

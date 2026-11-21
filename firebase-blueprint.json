@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile, couple details, and lifetime statistics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "avatarId": { "type": "integer", "description": "Selected romantic avatar index (0-7)." },
+        "partnerName": { "type": "string", "description": "Optional saved partner name." },
+        "anniversaryDate": { "type": "string", "description": "Optional couple anniversary date string." },
+        "relationshipStatus": { "type": "string", "description": "Optional relationship status label." },
+        "gamesPlayed": { "type": "integer", "description": "Total games completed." },
+        "gamesWon": { "type": "integer", "description": "Total games won." },
+        "totalCorrect": { "type": "integer", "description": "Lifetime correct guesses." },
+        "totalGuessed": { "type": "integer", "description": "Lifetime total guesses made." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarId",
+        "gamesPlayed",
+        "gamesWon",
+        "totalCorrect",
+        "totalGuessed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomQuestion": {
+      "title": "CustomQuestion",
+      "description": "Couple-authored custom question stored in the owner's private library.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "promptText": { "type": "string", "description": "Question prompt text." },
+        "answerType": { "type": "string", "enum": ["SHORT_TEXT", "MULTIPLE_CHOICE", "NUMBER", "DATE"] },
+        "options": { "type": "array", "description": "Options list when answerType is MULTIPLE_CHOICE." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "promptText", "answerType", "options", "createdAt", "updatedAt"]
+    },
+    "GameHistoryRecord": {
+      "title": "GameHistoryRecord",
+      "description": "Completed game summary stored under each player's history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "roomCode": { "type": "string", "description": "Room code played." },
+        "hostName": { "type": "string", "description": "Player 1 name." },
+        "guestName": { "type": "string", "description": "Player 2 name." },
+        "hostScore": { "type": "integer", "description": "Player 1 final score." },
+        "guestScore": { "type": "integer", "description": "Player 2 final score." },
+        "totalRounds": { "type": "integer", "description": "Total rounds played." },
+        "hostCorrect": { "type": "integer", "description": "Player 1 correct guesses." },
+        "guestCorrect": { "type": "integer", "description": "Player 2 correct guesses." },
+        "winnerName": { "type": "string", "description": "Winner name or Tie." },
+        "tied": { "type": "boolean", "description": "Whether the match ended in a tie." },
+        "categories": { "type": "array", "description": "Categories included in the match." },
+        "playedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when saved." }
+      },
+      "required": [
+        "userId",
+        "roomCode",
+        "hostName",
+        "guestName",
+        "hostScore",
+        "guestScore",
+        "totalRounds",
+        "hostCorrect",
+        "guestCorrect",
+        "winnerName",
+        "tied",
+        "categories",
+        "playedAt"
+      ]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Real-time private multiplayer couples game room.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "description": "6-character private invite code." },
+        "hostUid": { "type": "string", "description": "UID of Player 1 (Host)." },
+        "hostName": { "type": "string", "description": "Name of Player 1." },
+        "hostAvatarId": { "type": "integer", "description": "Avatar index for Player 1." },
+        "guestUid": { "type": "string", "description": "UID of Player 2 (Guest)." },
+        "guestName": { "type": "string", "description": "Name of Player 2." },
+        "guestAvatarId": { "type": "integer", "description": "Avatar index for Player 2." },
+        "memberUids": { "type": "array", "description": "UIDs of connected room players (max 2)." },
+        "hostReady": { "type": "boolean", "description": "Host ready status." },
+        "guestReady": { "type": "boolean", "description": "Guest ready status." },
+        "categories": { "type": "array", "description": "Selected question category IDs." },
+        "includeIntimate": { "type": "boolean", "description": "Enabled only when both partners agree." },
+        "hostAgreedIntimate": { "type": "boolean", "description": "Host consent for 18+ intimate questions." },
+        "guestAgreedIntimate": { "type": "boolean", "description": "Guest consent for 18+ intimate questions." },
+        "totalRounds": { "type": "integer", "description": "Configured number of rounds." },
+        "difficulty": { "type": "string", "enum": ["ALL", "LIGHT", "DEEP"] },
+        "startingPlayerRole": { "type": "string", "enum": ["HOST", "GUEST"] },
+        "status": { "type": "string", "enum": ["WAITING", "PLAYING", "FINISHED"] },
+        "currentRoundIndex": { "type": "integer", "description": "Zero-based active round index." },
+        "hostScore": { "type": "integer", "description": "Current score for Host." },
+        "guestScore": { "type": "integer", "description": "Current score for Guest." },
+        "hostCorrectCount": { "type": "integer", "description": "Total correct answers by Host." },
+        "guestCorrectCount": { "type": "integer", "description": "Total correct answers by Guest." },
+        "hostRoundsGuessed": { "type": "integer", "description": "Rounds guessed by Host." },
+        "guestRoundsGuessed": { "type": "integer", "description": "Rounds guessed by Guest." },
+        "hostLastSeenAt": { "type": "string", "format": "date-time", "description": "Host presence heartbeat." },
+        "guestLastSeenAt": { "type": "string", "format": "date-time", "description": "Guest presence heartbeat." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "roomCode",
+        "hostUid",
+        "hostName",
+        "hostAvatarId",
+        "memberUids",
+        "hostReady",
+        "guestReady",
+        "categories",
+        "includeIntimate",
+        "hostAgreedIntimate",
+        "guestAgreedIntimate",
+        "totalRounds",
+        "difficulty",
+        "startingPlayerRole",
+        "status",
+        "currentRoundIndex",
+        "hostScore",
+        "guestScore",
+        "hostCorrectCount",
+        "guestCorrectCount",
+        "hostRoundsGuessed",
+        "guestRoundsGuessed",
+        "hostLastSeenAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameRound": {
+      "title": "GameRound",
+      "description": "Single round metadata and reveal result; private answers are isolated in submissions until both submit.",
+      "type": "object",
+      "properties": {
+        "roundIndex": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "questionId": { "type": "string" },
+        "category": { "type": "string" },
+        "promptForGuesser": { "type": "string" },
+        "promptForConfirmer": { "type": "string" },
+        "answerType": { "type": "string", "enum": ["MULTIPLE_CHOICE", "SHORT_TEXT", "NUMBER", "DATE", "CUSTOM"] },
+        "options": { "type": "array" },
+        "acceptableAliases": { "type": "array" },
+        "numericTolerance": { "type": "number" },
+        "guesserUid": { "type": "string" },
+        "confirmerUid": { "type": "string" },
+        "guesserSubmitted": { "type": "boolean" },
+        "confirmerSubmitted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ANSWERING", "REVEALED"] },
+        "revealedGuess": { "type": "string" },
+        "revealedActual": { "type": "string" },
+        "answerMatched": { "type": "boolean" },
+        "manualOverrideAccepted": { "type": "boolean" },
+        "pointsAwarded": { "type": "integer" },
+        "guesserReaction": { "type": "string" },
+        "confirmerReaction": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roundIndex",
+        "memberUids",
+        "questionId",
+        "category",
+        "promptForGuesser",
+        "promptForConfirmer",
+        "answerType",
+        "options",
+        "acceptableAliases",
+        "numericTolerance",
+        "guesserUid",
+        "confirmerUid",
+        "guesserSubmitted",
+        "confirmerSubmitted",
+        "status",
+        "pointsAwarded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoundSubmission": {
+      "title": "RoundSubmission",
+      "description": "Immutable private answer document locked by submitter and unreadable by partner until both players submit.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "role": { "type": "string", "enum": ["GUESSER", "CONFIRMER"] },
+        "answer": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "memberUids", "role", "answer", "submittedAt"]
+    },
+    "RematchInvite": {
+      "title": "RematchInvite",
+      "description": "Link to the newly created rematch room after a game finishes.",
+      "type": "object",
+      "properties": {
+        "nextRoomCode": { "type": "string" },
+        "hostUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nextRoomCode", "hostUid", "memberUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User and couple profile scoped strictly to owner."
+    },
+    "/users/{userId}/custom_questions/{questionId}": {
+      "schema": { "$ref": "#/entities/CustomQuestion" },
+      "description": "User's private custom couple questions."
+    },
+    "/users/{userId}/game_history/{historyId}": {
+      "schema": { "$ref": "#/entities/GameHistoryRecord" },
+      "description": "User's personal history of completed games."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Private multiplayer game room addressed by 6-character code."
+    },
+    "/rooms/{roomId}/rounds/{roundId}": {
+      "schema": { "$ref": "#/entities/GameRound" },
+      "description": "Alternating round state and simultaneous reveal results."
+    },
+    "/rooms/{roomId}/rounds/{roundId}/submissions/{submissionUid}": {
+      "schema": { "$ref": "#/entities/RoundSubmission" },
+      "description": "Private locked answer per player; unreadable to partner before both submit."
+    },
+    "/rooms/{roomId}/rematch/{inviteId}": {
+      "schema": { "$ref": "#/entities/RematchInvite" },
+      "description": "Rematch room code notification for partner."
+    }
+  }
+}
