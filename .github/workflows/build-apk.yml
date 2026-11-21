@@ -5,32 +5,63 @@ on:
     branches: ["main", "master"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ""
+
+      - name: Ensure Android SDK 36.1 and licenses
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-}"
+          SDKMANAGER=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          if [ ! -d "$ANDROID_HOME/platforms/android-36.1" ]; then
+            "$SDKMANAGER" "platforms;android-36.1" "build-tools;36.1.0"
+          fi
 
       - name: Set up Gradle 9.3.1
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "9.3.1"
+          validate-wrappers: false
+          cache-provider: basic
 
       - name: Restore debug keystore
-        run: base64 -d debug.keystore.base64 > debug.keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+            echo "Restored debug.keystore from debug.keystore.base64"
+          else
+            echo "debug.keystore.base64 missing; generating fallback debug.keystore"
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
       - name: Build Debug APK
-        run: gradle :app:assembleDebug
+        run: |
+          which gradle
+          gradle --version
+          gradle :app:assembleDebug --no-configuration-cache --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk 4ever-as-One.apk
+          ls -lh 4ever-as-One.apk
 
       - name: Upload shareable APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: 4ever-as-One-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: 4ever-as-One.apk
+          archive: false
